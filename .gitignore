@@ -45,3 +45,6 @@ app-example
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# FCM Private Key
+churchlife-9bb87-firebase-adminsdk-fbsvc-84799a6012.json

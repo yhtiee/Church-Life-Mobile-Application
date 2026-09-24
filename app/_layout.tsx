@@ -11,6 +11,10 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import {
+  addNotificationTapListener,
+  configureNotificationHandler,
+} from '@/lib/supabase/services/push';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { FeedbackProvider } from '@/context/FeedbackContext';
@@ -27,6 +31,33 @@ function RootLayoutNav() {
   const { resolvedMode } = useTheme();
   const segments = useSegments();
   const router = useRouter();
+
+  // Show notifications that arrive while the app is open, and open the
+  // notifications screen when one is tapped.
+  useEffect(() => {
+    configureNotificationHandler();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+
+    addNotificationTapListener(() => {
+      router.push('/(modals)/notifications');
+    }).then((remove) => {
+      // The listener resolves asynchronously, so it may arrive after the
+      // effect has already been cleaned up.
+      if (cancelled) remove();
+      else stop = remove;
+    });
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [isAuthenticated, router]);
 
   useEffect(() => {
     if (isLoading) return;

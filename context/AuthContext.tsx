@@ -3,7 +3,7 @@ import { AuthService } from '@/lib/supabase/services/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supaBaseClient } from '@/lib/supabase/client';
 import { USER_SCOPED_CACHE_KEYS } from '@/constants/storage-keys';
-import { registerForPushNotifications } from '@/lib/supabase/services/push';
+import { clearPushToken, registerForPushNotifications } from '@/lib/supabase/services/push';
 import type { DutyRole } from '@/lib/supabase/entities/types';
 
 export type UserRole = 'member' | 'group_admin' | 'parish_admin';
@@ -175,6 +175,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     AsyncStorage.multiRemove(USER_SCOPED_CACHE_KEYS).catch(() => {});
 
   const logout = async () => {
+    // Before signing out, while this session can still write to the profile,
+    // or the device keeps receiving this account's notifications.
+    if (user?.id) await clearPushToken(user.id);
     await authService.signOut();
     await clearUserCaches();
     setUser(null);

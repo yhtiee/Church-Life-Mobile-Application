@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "485530556446",
+    "project_id": "churchlife-9bb87",
+    "storage_bucket": "churchlife-9bb87.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:485530556446:android:9e5a76a4476fbcdf10360f",
+        "android_client_info": {
+          "package_name": "com.yhutiee.churchlifeapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_uiNpoOvXGYLjmbzYR1rll2zldHV3Pa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
