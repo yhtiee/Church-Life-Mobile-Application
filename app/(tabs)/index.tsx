@@ -103,6 +103,14 @@ const QUICK_ACTIONS = [
     route: '/(modals)/prayers',
   },
   {
+    icon: 'chatbubbles-outline' as const,
+    label: 'Ask',
+    bg: '#E0F2FE',
+    iconColor: '#0369A1',
+    gradient: Gradients.heroBlue,
+    route: '/(modals)/ask',
+  },
+  {
     icon: 'calendar-outline' as const,
     label: 'Mass',
     bg: '#D1FAE5',

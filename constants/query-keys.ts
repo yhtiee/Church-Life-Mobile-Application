@@ -43,6 +43,8 @@ export const QUERY_KEYS = {
   allGroupUpdates: () => ['allGroupUpdates'] as const,
   ads: (scope: string) => ['ads', scope] as const,
   ad: (id: string) => ['ads', id] as const,
+  aiConversations: () => ['aiConversations'] as const,
+  aiMessages: (conversationId: string) => ['aiMessages', conversationId] as const,
   ACTIVITIES: 'activities',
   ALL_ACTIVITIES: 'allActivities',
 };

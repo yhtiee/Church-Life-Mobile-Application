@@ -3,6 +3,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
@@ -22,6 +23,7 @@ type BibleView = 'books' | 'chapters' | 'reader';
 // ── Screen ─────────────────────────────────────────────────────────────────────
 export default function BibleScreen() {
   const { colors, typography, radius } = useTheme();
+  const router = useRouter();
 
   const [view, setView]                       = useState<BibleView>('books');
   const [testament, setTestament]             = useState<'OT' | 'NT'>('NT');
@@ -87,6 +89,16 @@ export default function BibleScreen() {
         title={headerTitle}
         showBack={view !== 'books'}
         onBack={goBack}
+        rightElement={
+          <TouchableOpacity
+            onPress={() => router.push('/(modals)/ask')}
+            accessibilityRole="button"
+            accessibilityLabel="Ask a question about the faith"
+            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Ionicons name="chatbubbles-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+        }
       />
 
       {/* ══ VIEW: Book List ═══════════════════════════════════════════════════ */}

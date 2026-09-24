@@ -382,3 +382,35 @@ export interface ParishOverviewRow {
   admin_count: number;
   unverified_payments: number;
 }
+
+/** A document Magisterium cited when answering a question. */
+export interface AiCitation {
+  index: number | null;
+  title: string;
+  author?: string | null;
+  reference?: string | null;
+  year?: string | null;
+  url?: string | null;
+  heading?: string | null;
+}
+
+/** A row in public.ai_conversations. */
+export interface DatabaseAiConversation {
+  id: string;
+  user_id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** A row in public.ai_messages. */
+export interface DatabaseAiMessage {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  citations?: AiCitation[] | null;
+  related_questions?: string[] | null;
+  created_at: string;
+}
