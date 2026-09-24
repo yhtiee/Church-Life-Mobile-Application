@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Avatar } from '@/components/ui/Avatar';
+import { DeleteAccountButton } from '@/components/ui/DeleteAccountButton';
 import { getGroupMetadata } from '@/constants/groups';
 import { useGroupsQuery } from '@/hooks/queries/useGroups';
 
@@ -280,11 +281,7 @@ export default function ProfileScreen() {
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={() => {}} style={styles.deleteBtn}>
-              <Text style={{ fontSize: 13, fontFamily: typography.fontFamily.medium, color: colors.textMuted }}>
-                Delete Account
-              </Text>
-            </TouchableOpacity>
+            <DeleteAccountButton />
           </Animated.View>
 
         </View>
@@ -382,11 +379,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
     borderWidth: 1,
-  },
-  deleteBtn: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    marginTop: 4,
   },
 });

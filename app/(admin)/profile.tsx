@@ -6,6 +6,7 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
+import { DeleteAccountButton } from '@/components/ui/DeleteAccountButton';
 import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 
@@ -197,6 +198,7 @@ export default function AdminProfileScreen() {
                 Log Out
               </Text>
             </TouchableOpacity>
+            <DeleteAccountButton />
           </Animated.View>
 
           <View style={styles.footerInfo}>

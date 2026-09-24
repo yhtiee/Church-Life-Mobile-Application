@@ -95,6 +95,26 @@ export class AuthService {
   /**
    * Signs out the current user session.
    */
+  /**
+   * Permanently deletes the signed-in account.
+   *
+   * The database function removes the login and profile and detaches the
+   * parish's financial and Mass records from the person. The session is then
+   * only cleared locally: the server has already invalidated it, so a normal
+   * sign-out call would fail.
+   */
+  async deleteMyAccount() {
+    try {
+      const { error } = await supaBaseClient.rpc('delete_my_account');
+      if (error) throw error;
+      await supaBaseClient.auth.signOut({ scope: 'local' });
+      return { error: null };
+    } catch (error: any) {
+      console.error('Error deleting account:', error.message || error);
+      return { error };
+    }
+  }
+
   async signOut() {
     try {
       const { error } = await supaBaseClient.auth.signOut();

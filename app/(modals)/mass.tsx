@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
 import GlobalLoader from '@/components/ui/GlobalLoader';
 import { ActivityService } from '@/lib/supabase/services/activity';
+import { BOOKINGS_CACHE_KEY as BOOKINGS_KEY } from '@/constants/storage-keys';
 
 interface MassBooking {
   id: string;
@@ -44,7 +45,6 @@ interface MassBooking {
   refId: string;
 }
 
-const BOOKINGS_KEY = '@churchlife_mass_bookings';
 
 // Helper to generate the next 4 upcoming occurrences of a weekday
 function getUpcomingDates(dayName: string): { label: string; value: string }[] {

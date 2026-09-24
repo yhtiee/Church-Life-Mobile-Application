@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AuthService } from '@/lib/supabase/services/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supaBaseClient } from '@/lib/supabase/client';
+import { USER_SCOPED_CACHE_KEYS } from '@/constants/storage-keys';
 import { registerForPushNotifications } from '@/lib/supabase/services/push';
 import type { DutyRole } from '@/lib/supabase/entities/types';
 
@@ -52,6 +54,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   register: (payload: RegisterPayload) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
+  /** Permanently deletes the account. Resolves with an error message on failure. */
+  deleteAccount: () => Promise<{ success: boolean; error?: string }>;
   updateUser: (updates: Partial<AuthUser>) => Promise<void>;
 }
 
@@ -164,9 +168,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: true };
   };
 
+  // Device caches that belong to the signed-in person. Left behind, the next
+  // person to sign in on this phone would inherit them, and the Mass screen
+  // would re-upload the previous person's bookings under the new account.
+  const clearUserCaches = () =>
+    AsyncStorage.multiRemove(USER_SCOPED_CACHE_KEYS).catch(() => {});
+
   const logout = async () => {
     await authService.signOut();
+    await clearUserCaches();
     setUser(null);
+  };
+
+  const deleteAccount = async () => {
+    const { error } = await authService.deleteMyAccount();
+    if (error) {
+      return { success: false, error: error.message ?? 'Your account could not be deleted.' };
+    }
+    await clearUserCaches();
+    setUser(null);
+    return { success: true };
   };
 
   const updateUser = async (updates: Partial<AuthUser>) => {
@@ -193,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
+        deleteAccount,
         updateUser,
       }}
     >
