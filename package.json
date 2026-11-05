@@ -12,7 +12,9 @@
     "lint": "expo lint",
     "db:status": "node ./scripts/db.mjs status",
     "db:push": "node ./scripts/db.mjs push",
-    "db:push:dry": "node ./scripts/db.mjs push --dry-run"
+    "db:push:dry": "node ./scripts/db.mjs push --dry-run",
+    "email:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/preview-emails.mts",
+    "email:upload-assets": "node scripts/upload-email-assets.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

@@ -27,7 +27,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 const queryClient = new QueryClient();
 
 function RootLayoutNav() {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading, user, passwordRecovery } = useAuth();
   const { resolvedMode } = useTheme();
   const segments = useSegments();
   const router = useRouter();
@@ -67,6 +67,10 @@ function RootLayoutNav() {
     
     if (!isAuthenticated && !inAuth) {
       router.replace('/(auth)/welcome');
+    } else if (isAuthenticated && passwordRecovery && inAuth) {
+      // A verified reset code signs the person in. Stay on the reset screen
+      // until the new password is saved.
+      return;
     } else if (isAuthenticated) {
       const atRoot = routeSegments.length === 0 || !routeSegments[0] || routeSegments[0] === '';
       if (inAuth || atRoot) {
@@ -81,7 +85,7 @@ function RootLayoutNav() {
         router.replace('/(tabs)');
       }
     }
-  }, [isAuthenticated, isLoading, segments, user?.role, router]);
+  }, [isAuthenticated, isLoading, segments, user?.role, router, passwordRecovery]);
 
   if (isLoading) {
     return (

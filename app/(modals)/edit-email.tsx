@@ -10,14 +10,12 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Label } from '@/components/ui/Label';
-import { useUpdateUserProfileMutation } from '@/hooks/mutations/useProfiles';
 import { supaBaseClient } from '@/lib/supabase/client';
 
 export default function EditEmailScreen() {
   const { colors, typography, radius } = useTheme();
-  const { user, updateUser } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
-  const updateProfileMutation = useUpdateUserProfileMutation(user?.id || '');
 
   const [newEmail, setNewEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,17 +33,16 @@ export default function EditEmailScreen() {
       });
       if (authError) throw authError;
 
-      // 2. Update email in Supabase Auth
-      const { error: updateAuthError } = await supaBaseClient.auth.updateUser({
-        email: newEmail,
-      });
+      // 2. Ask Supabase Auth to change it. This only sends the confirmation
+      // email (built by the auth-email hook); nothing changes until the link
+      // is followed. The profile is not touched here: a database trigger
+      // (sync_profile_email) copies the address across once it is confirmed,
+      // so the app never shows or emails an address nobody has verified.
+      const { error: updateAuthError } = await supaBaseClient.auth.updateUser(
+        { email: newEmail.trim().toLowerCase() },
+        { emailRedirectTo: 'https://churchlife.live' }
+      );
       if (updateAuthError) throw updateAuthError;
-
-      // 3. Update email in profiles table
-      await updateProfileMutation.mutateAsync({ email: newEmail });
-
-      // 4. Update local AuthContext state
-      await updateUser({ email: newEmail });
 
       setSubmitted(true);
     } catch (err: any) {
@@ -69,7 +66,7 @@ export default function EditEmailScreen() {
             Verification Sent!
           </Text>
           <Text style={{ fontSize: 15, fontFamily: typography.fontFamily.regular, color: colors.textSecondary, marginTop: 10, textAlign: 'center', lineHeight: 24, paddingHorizontal: 12 }}>
-            {`We’ve sent a verification link to `}<Text style={{ fontFamily: typography.fontFamily.bold, color: colors.primary }}>{newEmail}</Text>{`. Please check your inbox to confirm the change.`}
+            {`We’ve sent a confirmation link to `}<Text style={{ fontFamily: typography.fontFamily.bold, color: colors.primary }}>{newEmail}</Text>{`. For your security we've also asked your current address to approve it. Your sign-in email changes once the change is confirmed.`}
           </Text>
           <Button
             label="Back to Profile"

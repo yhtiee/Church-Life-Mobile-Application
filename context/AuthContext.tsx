@@ -32,6 +32,8 @@ export interface AuthUser {
   hasParishAccess: boolean;
   createdAt: string;
   push_token?: string | null;
+  /** Optional emails (celebration wishes, admin weekly summary). Security and receipt emails always send. */
+  email_updates?: boolean;
 }
 
 export interface RegisterPayload {
@@ -57,6 +59,37 @@ interface AuthContextType {
   /** Permanently deletes the account. Resolves with an error message on failure. */
   deleteAccount: () => Promise<{ success: boolean; error?: string }>;
   updateUser: (updates: Partial<AuthUser>) => Promise<void>;
+  /**
+   * True from the moment a reset code is submitted until the new password is
+   * saved. Verifying the code signs the person in, and without this flag the
+   * root layout would send them into the app before they set a password.
+   */
+  passwordRecovery: boolean;
+  requestPasswordReset: (email: string) => Promise<{ success: boolean; error?: string }>;
+  verifyRecoveryCode: (email: string, code: string) => Promise<{ success: boolean; error?: string }>;
+  completePasswordRecovery: (password: string) => Promise<{ success: boolean; error?: string }>;
+  /** Releases the hold once the new password is saved, letting the layout route into the app. */
+  finishPasswordRecovery: () => void;
+  /** Abandons a recovery after the code was accepted, signing back out. */
+  cancelPasswordRecovery: () => Promise<void>;
+}
+
+/** Turns Supabase Auth errors into messages a member can act on. */
+function friendlyAuthError(error: any, fallback: string): string {
+  const message = String(error?.message ?? '');
+  if (/expired|invalid|otp/i.test(message) && /token|otp|code/i.test(message)) {
+    return 'That code is incorrect or has expired. Check the latest email or request a new code.';
+  }
+  if (error?.status === 429 || /rate limit|security purposes|too many/i.test(message)) {
+    return 'Too many attempts. Please wait a minute and try again.';
+  }
+  if (/same.*password|different from the old/i.test(message)) {
+    return 'Choose a password you have not used for this account before.';
+  }
+  if (/weak|at least/i.test(message) && /password/i.test(message)) {
+    return message;
+  }
+  return message || fallback;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -201,6 +234,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
+
+  const requestPasswordReset = async (email: string) => {
+    const { error } = await authService.requestPasswordReset(email);
+    if (error) return { success: false, error: friendlyAuthError(error, 'We could not send the code. Please try again.') };
+    return { success: true };
+  };
+
+  const verifyRecoveryCode = async (email: string, code: string) => {
+    // Raised before the call: the sign-in it causes re-renders the layout,
+    // which must already know to stay on the reset screen.
+    setPasswordRecovery(true);
+    const { error } = await authService.verifyRecoveryCode(email, code);
+    if (error) {
+      setPasswordRecovery(false);
+      return { success: false, error: friendlyAuthError(error, 'That code could not be verified.') };
+    }
+    return { success: true };
+  };
+
+  const completePasswordRecovery = async (password: string) => {
+    const { error } = await authService.updatePassword(password);
+    if (error) return { success: false, error: friendlyAuthError(error, 'Your password could not be updated.') };
+    return { success: true };
+  };
+
+  // Called from the success screen, which lets the layout route into the app.
+  const finishPasswordRecovery = () => setPasswordRecovery(false);
+
+  const cancelPasswordRecovery = async () => {
+    await authService.signOut();
+    setUser(null);
+    setPasswordRecovery(false);
+  };
+
   // Register push notifications when a user ID is present
   useEffect(() => {
     if (user?.id) {
@@ -219,6 +287,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         deleteAccount,
         updateUser,
+        passwordRecovery,
+        requestPasswordReset,
+        verifyRecoveryCode,
+        completePasswordRecovery,
+        cancelPasswordRecovery,
+        finishPasswordRecovery,
       }}
     >
       {children}

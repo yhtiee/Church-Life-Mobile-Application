@@ -72,7 +72,19 @@ function SettingRow({
 
 export default function ProfileScreen() {
   const { colors, typography, radius, isDark, setColorMode, colorMode } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
+  // The switch shows the new value while it saves, then follows the saved
+  // profile, so a failed save falls back to what is really stored.
+  const [pendingEmailUpdates, setPendingEmailUpdates] = React.useState<boolean | null>(null);
+  const emailUpdates = pendingEmailUpdates ?? user?.email_updates !== false;
+  const toggleEmailUpdates = async (value: boolean) => {
+    setPendingEmailUpdates(value);
+    try {
+      await updateUser({ email_updates: value });
+    } finally {
+      setPendingEmailUpdates(null);
+    }
+  };
   const router = useRouter();
 
   const { data: groups = [] } = useGroupsQuery();
@@ -211,6 +223,18 @@ export default function ProfileScreen() {
                   <Switch
                     value={true}
                     onValueChange={() => {}}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor="#FFFFFF"
+                  />
+                }
+              />
+              <SettingRow
+                icon="mail-outline"
+                label="Email Updates"
+                rightEl={
+                  <Switch
+                    value={emailUpdates}
+                    onValueChange={toggleEmailUpdates}
                     trackColor={{ false: colors.border, true: colors.primary }}
                     thumbColor="#FFFFFF"
                   />

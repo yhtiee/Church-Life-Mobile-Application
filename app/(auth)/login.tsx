@@ -157,7 +157,7 @@ export default function LoginScreen() {
             />
           </View>
 
-          <TouchableOpacity style={styles.forgotRow}>
+          <TouchableOpacity style={styles.forgotRow} onPress={() => router.push('/(auth)/forgot-password')}>
             <Text style={{ fontSize: 13, fontFamily: typography.fontFamily.medium, color: colors.primary }}>
               Forgot Password?
             </Text>

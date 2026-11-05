@@ -93,8 +93,47 @@ export class AuthService {
   }
   
   /**
-   * Signs out the current user session.
+   * Emails a 6-digit password reset code.
+   *
+   * The email itself is built by the auth-email Edge Function (Send Email
+   * hook). Supabase answers the same way whether or not the address has an
+   * account, so the screen must not reveal which it was.
    */
+  async requestPasswordReset(email: string) {
+    try {
+      const { error } = await supaBaseClient.auth.resetPasswordForEmail(email);
+      if (error) throw error;
+      return { error: null };
+    } catch (error: any) {
+      return { error };
+    }
+  }
+
+  /**
+   * Checks a password reset code. On success Supabase signs the person in,
+   * which is what then allows the new password to be set.
+   */
+  async verifyRecoveryCode(email: string, token: string) {
+    try {
+      const { data, error } = await supaBaseClient.auth.verifyOtp({ email, token, type: 'recovery' });
+      if (error) throw error;
+      return { data, error: null };
+    } catch (error: any) {
+      return { data: null, error };
+    }
+  }
+
+  /** Sets a new password for the signed-in account. */
+  async updatePassword(password: string) {
+    try {
+      const { error } = await supaBaseClient.auth.updateUser({ password });
+      if (error) throw error;
+      return { error: null };
+    } catch (error: any) {
+      return { error };
+    }
+  }
+
   /**
    * Permanently deletes the signed-in account.
    *
@@ -115,6 +154,9 @@ export class AuthService {
     }
   }
 
+  /**
+   * Signs out the current user session.
+   */
   async signOut() {
     try {
       const { error } = await supaBaseClient.auth.signOut();

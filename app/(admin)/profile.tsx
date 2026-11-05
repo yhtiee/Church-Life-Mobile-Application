@@ -44,7 +44,19 @@ function SettingRow({
 
 export default function AdminProfileScreen() {
   const { colors, typography, radius, isDark, setColorMode, colorMode } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
+  // The switch shows the new value while it saves, then follows the saved
+  // profile, so a failed save falls back to what is really stored.
+  const [pendingEmailUpdates, setPendingEmailUpdates] = React.useState<boolean | null>(null);
+  const emailUpdates = pendingEmailUpdates ?? user?.email_updates !== false;
+  const toggleEmailUpdates = async (value: boolean) => {
+    setPendingEmailUpdates(value);
+    try {
+      await updateUser({ email_updates: value });
+    } finally {
+      setPendingEmailUpdates(null);
+    }
+  };
   const router = useRouter();
 
 
@@ -157,6 +169,18 @@ export default function AdminProfileScreen() {
               System
             </Text>
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <SettingRow
+                icon="mail-outline"
+                label="Email Updates"
+                rightEl={
+                  <Switch
+                    value={emailUpdates}
+                    onValueChange={toggleEmailUpdates}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor="#FFFFFF"
+                  />
+                }
+              />
               <SettingRow
                 icon="moon-outline"
                 label="Dark Mode"
