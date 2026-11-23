@@ -10,6 +10,15 @@ import { Gradients } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
+// Every slide is exactly one screen wide, so the list can scroll to any slide
+// without measuring it first. Without this, scrollToIndex on a slide that has
+// not rendered yet throws, and in a release build that closes the app.
+const getSlideLayout = (_: unknown, index: number) => ({
+  length: SCREEN_WIDTH,
+  offset: SCREEN_WIDTH * index,
+  index,
+});
+
 export interface AdsItem {
   id: string;
   title: string;
@@ -117,6 +126,10 @@ export default function AdsCarousel({
           ref={flatListRef}
           data={data}
           horizontal
+          getItemLayout={getSlideLayout}
+          onScrollToIndexFailed={({ index }) =>
+            flatListRef.current?.scrollToOffset({ offset: index * SCREEN_WIDTH, animated: true })
+          }
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => item.id}

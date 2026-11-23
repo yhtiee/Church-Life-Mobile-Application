@@ -8,6 +8,7 @@ import {
 } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/context/AuthContext';
@@ -18,13 +19,32 @@ import {
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { FeedbackProvider } from '@/context/FeedbackContext';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 
 import GlobalLoader from '@/components/ui/GlobalLoader';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
-const queryClient = new QueryClient();
+// React Query cannot see app focus in React Native. Tell it when the app
+// returns to the foreground so stale screens refresh instead of showing data
+// from before the phone was locked.
+if (Platform.OS !== 'web') {
+  focusManager.setEventListener((handleFocus) => {
+    const sub = AppState.addEventListener('change', (state) => handleFocus(state === 'active'));
+    return () => sub.remove();
+  });
+}
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // One retry instead of three. A screen shows its loader until the last
+      // retry fails, and with request timeouts that would be well over a
+      // minute of spinner on a dead connection.
+      retry: 1,
+    },
+  },
+});
 
 function RootLayoutNav() {
   const { isAuthenticated, isLoading, user, passwordRecovery } = useAuth();

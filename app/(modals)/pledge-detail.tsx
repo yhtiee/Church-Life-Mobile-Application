@@ -64,7 +64,9 @@ export default function PledgeDetailScreen() {
   const paid = pledge?.isPaid ? (pledge?.targetAmount || 0) : (pledge?.paidAmount || 0);
   const pct = pledge?.targetAmount > 0 ? (paid / pledge.targetAmount) : 0;
 
-  const InfoRow = ({ label, value, icon }: { label: string; value: string; icon: string }) => (
+  // A render function rather than a component: a component declared inside
+  // the screen is a new type on every render, so React remounts every row.
+  const renderInfoRow = ({ label, value, icon }: { label: string; value: string; icon: string }) => (
     <View style={[styles.infoRow, { borderBottomColor: colors.divider }]}>
       <View style={styles.infoLabelGroup}>
         <Ionicons name={icon as any} size={16} color={colors.textMuted} />
@@ -121,18 +123,18 @@ export default function PledgeDetailScreen() {
 
           <Animated.View entering={FadeInDown.delay(200).duration(450)}>
             <Card elevation="sm" style={{ padding: 0, overflow: 'hidden', borderRadius: radius.lg }}>
-              <InfoRow label="Pledge Title" value={pledge?.title || ''} icon="bookmark-outline" />
-              <InfoRow label="Due Date" value={pledge?.dueDate || ''} icon="calendar-outline" />
-              <InfoRow label="Target Amount" value={`${pledge?.currency || ''}${(pledge?.targetAmount || 0).toLocaleString()}`} icon="cash-outline" />
+              {renderInfoRow({ label: "Pledge Title", value: pledge?.title || '', icon: "bookmark-outline" })}
+              {renderInfoRow({ label: "Due Date", value: pledge?.dueDate || '', icon: "calendar-outline" })}
+              {renderInfoRow({ label: "Target Amount", value: `${pledge?.currency || ''}${(pledge?.targetAmount || 0).toLocaleString()}`, icon: "cash-outline" })}
               {pledge?.isPaid ? (
                 <>
-                  <InfoRow label="Amount Paid" value={`${pledge?.currency || ''}${(pledge?.paidAmount || 0).toLocaleString()}`} icon="checkmark-done-outline" />
-                  <InfoRow label="Paid On" value={pledge?.paidDate || ''} icon="time-outline" />
+                  {renderInfoRow({ label: "Amount Paid", value: `${pledge?.currency || ''}${(pledge?.paidAmount || 0).toLocaleString()}`, icon: "checkmark-done-outline" })}
+                  {renderInfoRow({ label: "Paid On", value: pledge?.paidDate || '', icon: "time-outline" })}
                 </>
               ) : (
                 <>
-                  <InfoRow label="Amount Paid" value={`${pledge?.currency || ''}${paid.toLocaleString()}`} icon="checkmark-done-outline" />
-                  <InfoRow label="Balance Remaining" value={`${pledge?.currency || ''}${( (pledge?.targetAmount || 0) - paid).toLocaleString()}`} icon="wallet-outline" />
+                  {renderInfoRow({ label: "Amount Paid", value: `${pledge?.currency || ''}${paid.toLocaleString()}`, icon: "checkmark-done-outline" })}
+                  {renderInfoRow({ label: "Balance Remaining", value: `${pledge?.currency || ''}${( (pledge?.targetAmount || 0) - paid).toLocaleString()}`, icon: "wallet-outline" })}
                 </>
               )}
             </Card>

@@ -95,7 +95,7 @@ export default function ProfileScreen() {
   return (
     <ScreenWrapper edges={['top', 'left', 'right']}>
       <ScreenHeader title="My Profile" showBack={false} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 }}>
 
         {/* ── Profile Hero — name left, avatar right ── */}
         <Animated.View

@@ -8,8 +8,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { ScriptureText } from '@/components/ui/ScriptureText';
-import { DR_BOOKS, type DouayBook } from '@/lib/bible/douayRheims';
+import { ScriptureText, ScriptureNoteSheet } from '@/components/ui/ScriptureText';
+import { DR_BOOKS, type DouayBook, type Note } from '@/lib/bible/douayRheims';
 import { BibleService, type ChapterVerse } from '@/lib/supabase/services/bible';
 
 // ── Bible data ─────────────────────────────────────────────────────────────────
@@ -32,6 +32,8 @@ export default function BibleScreen() {
   const [verses, setVerses]                   = useState<ChapterVerse[]>([]);
   const [loading, setLoading]                 = useState(false);
   const [error, setError]                     = useState<string | null>(null);
+  // One footnote sheet for the whole chapter, rather than one per verse.
+  const [activeNote, setActiveNote]           = useState<Note | null>(null);
 
   const filteredBooks = BIBLE_BOOKS.filter((b) => b.testament === testament);
 
@@ -242,7 +244,10 @@ export default function BibleScreen() {
               {verses.map((v, i) => (
                 <Animated.View
                   key={v.verse}
-                  entering={FadeInDown.delay(i * 12).duration(260)}
+                  // Animate only the verses that start on screen. Long chapters
+                  // (Psalm 119 has 176 verses) would otherwise queue an entrance
+                  // animation for every verse at once.
+                  entering={i < 20 ? FadeInDown.delay(i * 12).duration(260) : undefined}
                   style={styles.verseRow}
                 >
                   <Text style={[styles.verseNum, { color: colors.primary, fontFamily: typography.fontFamily.bold }]}>
@@ -257,6 +262,7 @@ export default function BibleScreen() {
                       lineHeight={26}
                       fontFamily={typography.fontFamily.regular}
                       markerColor={colors.primary}
+                      onNotePress={setActiveNote}
                     />
                   </View>
                 </Animated.View>
@@ -295,6 +301,11 @@ export default function BibleScreen() {
           )}
         </View>
       )}
+      <ScriptureNoteSheet
+        note={activeNote}
+        onClose={() => setActiveNote(null)}
+        markerColor={colors.primary}
+      />
     </ScreenWrapper>
   );
 }

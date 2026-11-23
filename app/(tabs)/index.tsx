@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
@@ -69,61 +69,20 @@ const FEATURE_SLIDES = [
   },
 ];
 
+// Four shortcuts that fit in one row on every phone, so none is hidden
+// off-screen. The Bible already has its own tab, and the AI chat has its own
+// floating button.
 const QUICK_ACTIONS = [
-  {
-    icon: 'wallet-outline' as const,
-    label: 'Finance',
-    bg: '#FEF3C7',
-    iconColor: '#D97706',
-    gradient: Gradients.cardGold,
-    route: '/(tabs)/finance',
-  },
-  {
-    icon: 'book-outline' as const,
-    label: 'Bible',
-    bg: '#E8F0FE',
-    iconColor: '#2A6FDB',
-    gradient: Gradients.heroBlue,
-    route: '/(tabs)/bible',
-  },
-  {
-    icon: 'musical-notes-outline' as const,
-    label: 'Hymn',
-    bg: '#EDE9FE',
-    iconColor: '#7C3AED',
-    gradient: Gradients.cardPurple,
-    route: '/(modals)/hymn',
-  },
-  {
-    icon: 'heart-outline' as const,
-    label: 'Prayers',
-    bg: '#FCE7F3',
-    iconColor: '#DB2777',
-    gradient: Gradients.cardGold,
-    route: '/(modals)/prayers',
-  },
-  {
-    icon: 'chatbubbles-outline' as const,
-    label: 'Ask',
-    bg: '#E0F2FE',
-    iconColor: '#0369A1',
-    gradient: Gradients.heroBlue,
-    route: '/(modals)/ask',
-  },
-  {
-    icon: 'calendar-outline' as const,
-    label: 'Mass',
-    bg: '#D1FAE5',
-    iconColor: '#059669',
-    gradient: Gradients.cardGreen,
-    route: '/(modals)/mass',
-  },
+  { icon: 'calendar-outline' as const, label: 'Mass', route: '/(modals)/mass' },
+  { icon: 'heart-outline' as const, label: 'Prayers', route: '/(modals)/prayers' },
+  { icon: 'musical-notes-outline' as const, label: 'Hymns', route: '/(modals)/hymn' },
+  { icon: 'wallet-outline' as const, label: 'Finance', route: '/(tabs)/finance' },
 ] as const;
 
 const TODAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
 
 export default function HomeScreen() {
-  const { colors, typography, radius, isDark } = useTheme();
+  const { colors, typography, radius } = useTheme();
   const router = useRouter();
   const { user } = useAuth();
 
@@ -226,7 +185,7 @@ export default function HomeScreen() {
     <ScreenWrapper edges={['top', 'left', 'right']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 200 }}
       >
         {/* ── Greeting Header ── */}
         <ScreenHeader showGreeting />
@@ -283,39 +242,31 @@ export default function HomeScreen() {
               Quick Access
             </Text>
           </View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.quickRow}
-          >
-            {QUICK_ACTIONS.map((qa, i) => (
-              <Animated.View key={qa.label} entering={ZoomIn.delay(i * 50 + 160).duration(350)}>
-                <TouchableOpacity
-                  style={styles.quickTile}
-                  activeOpacity={0.8}
-                  onPress={() => router.push(qa.route as any)}
+          <View style={styles.quickRow}>
+            {QUICK_ACTIONS.map((qa) => (
+              <TouchableOpacity
+                key={qa.label}
+                style={[
+                  styles.quickTile,
+                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg },
+                ]}
+                activeOpacity={0.75}
+                onPress={() => router.push(qa.route as any)}
+                accessibilityRole="button"
+                accessibilityLabel={qa.label}
+              >
+                <View style={[styles.quickIconBox, { backgroundColor: colors.primaryLight }]}>
+                  <Ionicons name={qa.icon} size={20} color={colors.primary} />
+                </View>
+                <Text
+                  style={[styles.quickLabel, { color: colors.text, fontFamily: typography.fontFamily.semiBold }]}
+                  numberOfLines={1}
                 >
-                  <View
-                    style={[
-                      styles.quickIconBox,
-                      { backgroundColor: isDark ? colors.surface : qa.bg, borderColor: colors.border },
-                    ]}
-                  >
-                    <Ionicons name={qa.icon} size={24} color={isDark ? colors.primary : qa.iconColor} />
-                  </View>
-                  <Text
-                    style={[
-                      styles.quickLabel,
-                      { color: colors.textSecondary, fontFamily: typography.fontFamily.semiBold },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {qa.label}
-                  </Text>
-                </TouchableOpacity>
-              </Animated.View>
+                  {qa.label}
+                </Text>
+              </TouchableOpacity>
             ))}
-          </ScrollView>
+          </View>
         </Animated.View>
 
         {/* ── Ads & Celebrations Carousel ── */}
@@ -548,24 +499,25 @@ const styles = StyleSheet.create({
   quickRow: {
     flexDirection: 'row',
     paddingHorizontal: 20,
-    paddingBottom: 4,
-    gap: 12,
+    gap: 10,
   },
   quickTile: {
+    flex: 1,
     alignItems: 'center',
-    width: 70,
-  },
-  quickIconBox: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 7,
+    paddingVertical: 14,
+    paddingHorizontal: 4,
     borderWidth: 1,
   },
+  quickIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
   quickLabel: {
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.1,
     textAlign: 'center',
   },

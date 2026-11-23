@@ -215,7 +215,7 @@ export default function FinanceScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 120 },
+  scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 200 },
 
   // Hero banner
   heroBanner: {

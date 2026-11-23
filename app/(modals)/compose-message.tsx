@@ -236,7 +236,7 @@ export default function ComposeMessageModal() {
           />
         </Animated.View>
       </KeyboardAvoidingView>
-      <GlobalLoader visible={loadingGroups || sendingGroupId !== null} />
+      <GlobalLoader visible={loadingGroups || sendingGroupId !== null} blocking={sendingGroupId !== null} />
     </ScreenWrapper>
   );
 }

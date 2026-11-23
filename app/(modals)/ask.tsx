@@ -338,6 +338,7 @@ export default function AskScreen() {
     <ScreenWrapper>
       <ScreenHeader
         title="Ask a Question"
+        backIcon="chevron-down"
         rightElement={
           turns.length > 0 ? (
             <TouchableOpacity

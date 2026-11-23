@@ -42,15 +42,31 @@ export interface ChapterVerse {
   notes: Note[];
 }
 
+const BIBLE_API_TIMEOUT_MS = 15_000;
+
+/**
+ * Fetches from the external Bible API. Gives up after a timeout and resolves
+ * to null on any failure, because the home screen waits for the verse of the
+ * day before it removes its loader.
+ */
 async function fetchJson(url: string): Promise<any | null> {
-  const res = await fetch(url);
-  if (!res.ok) {
-    console.error('Bible API error:', res.status, url);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BIBLE_API_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) {
+      console.error('Bible API error:', res.status, url);
+      return null;
+    }
+    const body = await res.text();
+    if (body.trim().startsWith('<')) return null; // HTML error page
+    return JSON.parse(body);
+  } catch (error) {
+    console.error('Bible API request failed:', url, error);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
-  const body = await res.text();
-  if (body.trim().startsWith('<')) return null; // HTML error page
-  return JSON.parse(body);
 }
 
 /** Build a BibleVerse from a raw /api/verse or /api/random payload. */

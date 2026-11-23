@@ -185,7 +185,7 @@ export default function LogDonationModal() {
   return (
     <ScreenWrapper edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title="Log Donation/Pledge" />
-      <GlobalLoader visible={isSubmitting || parishionersLoading} />
+      <GlobalLoader visible={isSubmitting || parishionersLoading} blocking={isSubmitting} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

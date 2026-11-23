@@ -254,7 +254,7 @@ export default function AdminAdsModal() {
   return (
     <ScreenWrapper edges={['top', 'left', 'right', 'bottom']}>
       <ScreenHeader title="Ads & Celebrations" />
-      <GlobalLoader visible={isLoading || formSubmitting || pickingImage} />
+      <GlobalLoader visible={isLoading || formSubmitting || pickingImage} blocking={formSubmitting || pickingImage} />
 
       <View style={[styles.sectionTabs, { backgroundColor: colors.surfaceMuted }]}>
         {(['ads', 'celebrations'] as const).map((section) => {

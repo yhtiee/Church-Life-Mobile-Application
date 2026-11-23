@@ -22,6 +22,8 @@ interface ScreenHeaderProps {
   style?: StyleProp<ViewStyle>;
   /** Called when back button is pressed; defaults to router.back() */
   onBack?: () => void;
+  /** Icon for the back button. A sheet that slides up uses 'chevron-down'. */
+  backIcon?: keyof typeof Ionicons.glyphMap;
 }
 
 export function ScreenHeader({
@@ -31,6 +33,7 @@ export function ScreenHeader({
   rightElement,
   style,
   onBack,
+  backIcon = 'chevron-back',
 }: ScreenHeaderProps) {
   const { colors, typography, isDark } = useTheme();
   const { user } = useAuth();
@@ -123,7 +126,7 @@ export function ScreenHeader({
             onPress={handleBack}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="chevron-back" size={22} color={colors.text} />
+            <Ionicons name={backIcon} size={22} color={colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={{ width: 38 }} />

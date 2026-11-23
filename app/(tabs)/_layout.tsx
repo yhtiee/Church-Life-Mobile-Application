@@ -1,10 +1,11 @@
-import { Tabs, useRouter } from 'expo-router';
+import { Tabs, useSegments } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { useTheme } from '@/context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animation } from '@/constants/theme';
+import { AskChatButton } from '@/components/ui/AskChatButton';
 
 type TabConfig = {
   name: string;
@@ -61,68 +62,82 @@ function AnimatedTabIcon({
 export default function TabsLayout() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const segments = useSegments() as string[];
 
   const FLOAT_BOTTOM = Math.max(insets.bottom + 10, 20);
   const FLOAT_H = 68;
+  const FLOAT_SIDE = 24;
+
+  // The Bible reader has its own Ask button in the header, and a floating
+  // button there would sit over the verse text.
+  const showAskButton = !segments.includes('bible');
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.tabIconDefault,
-        tabBarStyle: {
-          position: 'absolute',
-          bottom: FLOAT_BOTTOM,
-          left: 24,
-          right: 24,
-          height: FLOAT_H,
-          borderRadius: 40,
-          backgroundColor: isDark
-            ? 'rgba(10,22,40,0.97)'
-            : 'rgba(255,255,255,0.97)',
-          borderTopWidth: 0,
-          borderWidth: 1,
-          borderColor: isDark
-            ? 'rgba(255,255,255,0.07)'
-            : 'rgba(42,111,219,0.15)',
-          paddingBottom: 0,
-          paddingTop: 0,
-          elevation: 0,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 8,
-        },
-      }}
-    >
-      {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-            tabBarIcon: ({ focused }: { focused: boolean }) => (
-              <AnimatedTabIcon
-                name={focused ? tab.iconFocused : tab.icon}
-                size={24}
-                focused={focused}
-              />
-            ),
-          }}
-        />
-      ))}
+    <View style={styles.root}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarShowLabel: false,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.tabIconDefault,
+          tabBarStyle: {
+            position: 'absolute',
+            bottom: FLOAT_BOTTOM,
+            left: FLOAT_SIDE,
+            right: FLOAT_SIDE,
+            height: FLOAT_H,
+            borderRadius: 40,
+            backgroundColor: isDark
+              ? 'rgba(10,22,40,0.97)'
+              : 'rgba(255,255,255,0.97)',
+            borderTopWidth: 0,
+            borderWidth: 1,
+            borderColor: isDark
+              ? 'rgba(255,255,255,0.07)'
+              : 'rgba(42,111,219,0.15)',
+            paddingBottom: 0,
+            paddingTop: 0,
+            elevation: 0,
+          },
+          tabBarItemStyle: {
+            paddingVertical: 8,
+          },
+        }}
+      >
+        {TABS.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: tab.title,
+              tabBarIcon: ({ focused }: { focused: boolean }) => (
+                <AnimatedTabIcon
+                  name={focused ? tab.iconFocused : tab.icon}
+                  size={24}
+                  focused={focused}
+                />
+              ),
+            }}
+          />
+        ))}
 
-      {/* Hidden tabs — not shown in nav bar */}
-      <Tabs.Screen name="finance" options={{ href: null }} />
-      <Tabs.Screen name="notifications-dummy" options={{ href: null }} />
-      <Tabs.Screen name="quick-action" options={{ href: null }} />
-    </Tabs>
+        {/* Hidden tabs — not shown in nav bar */}
+        <Tabs.Screen name="finance" options={{ href: null }} />
+        <Tabs.Screen name="notifications-dummy" options={{ href: null }} />
+        <Tabs.Screen name="quick-action" options={{ href: null }} />
+      </Tabs>
+
+      {showAskButton && (
+        <AskChatButton bottom={FLOAT_BOTTOM + FLOAT_H + 12} right={FLOAT_SIDE} />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   tabItem: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -22,6 +22,13 @@ interface GlobalLoaderProps {
   size?: number;
   backgroundColor?: string;
   visible?: boolean;
+  /**
+   * Whether the loader stops touches reaching the screen underneath. Off by
+   * default so a screen whose data is slow, or never arrives, can still be
+   * left with the back button. Turn it on only while a submit is in flight,
+   * to prevent a second submit.
+   */
+  blocking?: boolean;
 }
 
 const ACCENT = "#00B4FF";
@@ -35,6 +42,7 @@ const GlobalLoader: React.FC<GlobalLoaderProps> = ({
   size = 90,
   backgroundColor,
   visible = true,
+  blocking = false,
 }) => {
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -116,7 +124,7 @@ const GlobalLoader: React.FC<GlobalLoaderProps> = ({
 
   return (
     <Animated.View
-      pointerEvents={visible ? "auto" : "none"}
+      pointerEvents={visible && blocking ? "auto" : "none"}
       style={[styles.container, containerStyle]}
     >
       {/* ── Backdrop (blur + tint) ── */}

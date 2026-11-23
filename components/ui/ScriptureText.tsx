@@ -17,6 +17,12 @@ interface ScriptureTextProps {
   italic?: boolean;
   /** Colour for the tappable footnote markers. */
   markerColor?: string;
+  /**
+   * Called when a footnote marker is tapped. A screen that lists many verses
+   * passes this and renders one <ScriptureNoteSheet> itself, instead of every
+   * verse mounting its own Modal. Without it, the verse shows its own sheet.
+   */
+  onNotePress?: (note: Note) => void;
 }
 
 /**
@@ -35,9 +41,11 @@ export function ScriptureText({
   fontFamily,
   italic,
   markerColor = '#D4AF37',
+  onNotePress,
 }: ScriptureTextProps) {
-  const { colors, typography, radius } = useTheme();
+  const { typography } = useTheme();
   const [activeNote, setActiveNote] = useState<Note | null>(null);
+  const openNote = onNotePress ?? setActiveNote;
 
   const segments = useMemo(
     () => segmentsFromNotes(rawText, notes ?? []),
@@ -62,7 +70,7 @@ export function ScriptureText({
           return (
             <Text
               key={i}
-              onPress={() => setActiveNote(seg.note)}
+              onPress={() => openNote(seg.note)}
               style={{
                 color: markerColor,
                 fontSize: fontSize * 0.7,
@@ -81,39 +89,53 @@ export function ScriptureText({
         })}
       </Text>
 
-      <Modal
-        visible={!!activeNote}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setActiveNote(null)}
-      >
-        <Pressable style={styles.backdrop} onPress={() => setActiveNote(null)}>
-          <Pressable
-            style={[styles.sheet, { backgroundColor: colors.surface, borderRadius: radius.lg, borderColor: colors.border }]}
-            onPress={(e) => e.stopPropagation()}
-          >
-            <View style={styles.sheetHeader}>
-              <Ionicons
-                name={activeNote?.kind === 'crossref' ? 'git-compare-outline' : 'bookmark-outline'}
-                size={18}
-                color={markerColor}
-              />
-              <Text style={[styles.sheetTitle, { color: markerColor, fontFamily: typography.fontFamily.semiBold }]}>
-                {activeNote?.kind === 'crossref' ? 'Cross Reference' : `Note ${activeNote?.label ?? ''}`}
-              </Text>
-              <Pressable onPress={() => setActiveNote(null)} hitSlop={10} style={{ marginLeft: 'auto' }}>
-                <Ionicons name="close" size={20} color={colors.textMuted} />
-              </Pressable>
-            </View>
-            <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
-              <Text style={{ color: colors.text, fontSize: 15, lineHeight: 24, fontFamily: typography.fontFamily.regular }}>
-                {activeNote?.text || 'No commentary available for this note.'}
-              </Text>
-            </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      {!onNotePress && (
+        <ScriptureNoteSheet note={activeNote} onClose={() => setActiveNote(null)} markerColor={markerColor} />
+      )}
     </>
+  );
+}
+
+/** The Challoner annotation or cross reference for one tapped marker. */
+export function ScriptureNoteSheet({
+  note,
+  onClose,
+  markerColor = '#D4AF37',
+}: {
+  note: Note | null;
+  onClose: () => void;
+  markerColor?: string;
+}) {
+  const { colors, typography, radius } = useTheme();
+
+  return (
+    <Modal visible={!!note} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.backdrop} onPress={onClose}>
+        <Pressable
+          style={[styles.sheet, { backgroundColor: colors.surface, borderRadius: radius.lg, borderColor: colors.border }]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={styles.sheetHeader}>
+            <Ionicons
+              name={note?.kind === 'crossref' ? 'git-compare-outline' : 'bookmark-outline'}
+              size={18}
+              color={markerColor}
+            />
+            <Text style={[styles.sheetTitle, { color: markerColor, fontFamily: typography.fontFamily.semiBold }]}>
+              {note?.kind === 'crossref' ? 'Cross Reference' : `Note ${note?.label ?? ''}`}
+            </Text>
+            <Pressable onPress={onClose} hitSlop={10} style={{ marginLeft: 'auto' }}>
+              <Ionicons name="close" size={20} color={colors.textMuted} />
+            </Pressable>
+          </View>
+          <ScrollView style={{ maxHeight: 320 }} showsVerticalScrollIndicator={false}>
+            <Text style={{ color: colors.text, fontSize: 15, lineHeight: 24, fontFamily: typography.fontFamily.regular }}>
+              {note?.text || 'No commentary available for this note.'}
+            </Text>
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
   );
 }
 

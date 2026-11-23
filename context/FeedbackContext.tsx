@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useRef } from 'react';
+import { Platform } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 import { Toast, ToastProps } from '@/components/ui/Toast';
 import { CustomAlert } from '@/components/ui/CustomAlert';
 
@@ -38,7 +40,12 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  // Set once a button of the current alert has been pressed, so a quick double
+  // tap cannot run its action twice (e.g. two router.back() calls).
+  const alertHandledRef = useRef(false);
+
   const showAlert = useCallback((options: AlertOptions) => {
+    alertHandledRef.current = false;
     setAlertConfig({
       visible: true,
       ...options,
@@ -49,33 +56,46 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     setAlertConfig((prev) => ({ ...prev, visible: false }));
   }, []);
 
+  // The button's action runs on the next frame, once the alert is gone.
+  // Actions often navigate or open a Modal; starting that while the alert is
+  // still on screen overlaps two transitions, which is what froze iOS.
+  const runAfterHide = useCallback(
+    (action?: () => void) => {
+      if (alertHandledRef.current) return;
+      alertHandledRef.current = true;
+      hideAlert();
+      if (action) requestAnimationFrame(() => action());
+    },
+    [hideAlert]
+  );
+
   const handleAlertConfirm = useCallback(() => {
-    hideAlert();
-    if (alertConfig.onPress) {
-      alertConfig.onPress();
-    }
-  }, [alertConfig, hideAlert]);
+    runAfterHide(alertConfig.onPress);
+  }, [alertConfig.onPress, runAfterHide]);
 
   const handleAlertSecondary = useCallback(() => {
-    hideAlert();
-    if (alertConfig.onSecondaryPress) {
-      alertConfig.onSecondaryPress();
-    }
-  }, [alertConfig, hideAlert]);
+    runAfterHide(alertConfig.onSecondaryPress);
+  }, [alertConfig.onSecondaryPress, runAfterHide]);
+
+  const toastViews = toasts.map((toast) => (
+    <Toast
+      key={toast.id}
+      id={toast.id}
+      message={toast.message}
+      type={toast.type}
+      onDismiss={handleDismissToast}
+    />
+  ));
 
   return (
     <FeedbackContext.Provider value={{ showToast, showAlert, hideAlert }}>
       {children}
-      {/* Toast Overlay */}
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          id={toast.id}
-          message={toast.message}
-          type={toast.type}
-          onDismiss={handleDismissToast}
-        />
-      ))}
+      {/* Toasts. On iOS they sit in a full-window overlay, otherwise they
+          are drawn underneath any native modal screen and never seen. The
+          overlay is mounted only while a toast is showing and lets every touch
+          outside the toast through. */}
+      {toasts.length > 0 &&
+        (Platform.OS === 'ios' ? <FullWindowOverlay>{toastViews}</FullWindowOverlay> : toastViews)}
       {/* Alert Overlay */}
       <CustomAlert
         visible={alertConfig.visible}

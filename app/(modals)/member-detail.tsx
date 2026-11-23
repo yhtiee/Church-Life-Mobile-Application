@@ -73,7 +73,9 @@ export default function MemberDetailModal() {
     );
   }
 
-  const InfoRow = ({ label, value, icon, isLast }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap; isLast?: boolean }) => (
+  // A render function rather than a component: a component declared inside
+  // the screen is a new type on every render, so React remounts every row.
+  const renderInfoRow = ({ label, value, icon, isLast }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap; isLast?: boolean }) => (
     <View style={[styles.infoRow, !isLast && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider }]}>
       <View style={styles.rowLeft}>
         <Ionicons name={icon} size={18} color={colors.textMuted} style={styles.rowIcon} />
@@ -165,9 +167,9 @@ export default function MemberDetailModal() {
             Personal Details
           </Text>
           <Card elevation="sm" style={{ padding: 0, overflow: 'hidden', borderRadius: radius.lg }}>
-            <InfoRow label="Baptismal Name" value={member?.baptismalName || 'N/A'} icon="person-outline" />
-            <InfoRow label="Email Address" value={member?.email || ''} icon="mail-outline" />
-            <InfoRow label="Phone Number" value={member?.phone || ''} icon="call-outline" isLast />
+            {renderInfoRow({ label: "Baptismal Name", value: member?.baptismalName || 'N/A', icon: "person-outline" })}
+            {renderInfoRow({ label: "Email Address", value: member?.email || '', icon: "mail-outline" })}
+            {renderInfoRow({ label: "Phone Number", value: member?.phone || '', icon: "call-outline", isLast: true })}
           </Card>
         </Animated.View>
 
@@ -177,9 +179,9 @@ export default function MemberDetailModal() {
             Parish Life
           </Text>
           <Card elevation="sm" style={{ padding: 0, overflow: 'hidden', borderRadius: radius.lg }}>
-            <InfoRow label="Parish Group" value={joinedGroups.map((g) => g.name).join(', ') || 'Unassigned'} icon="people-outline" />
-            <InfoRow label="Baptism Date" value={member?.baptismDate || 'Not recorded'} icon="water-outline" />
-            <InfoRow label="Confirmation" value={member?.confirmationDate || 'Not recorded'} icon="flame-outline" isLast />
+            {renderInfoRow({ label: "Parish Group", value: joinedGroups.map((g) => g.name).join(', ') || 'Unassigned', icon: "people-outline" })}
+            {renderInfoRow({ label: "Baptism Date", value: member?.baptismDate || 'Not recorded', icon: "water-outline" })}
+            {renderInfoRow({ label: "Confirmation", value: member?.confirmationDate || 'Not recorded', icon: "flame-outline", isLast: true })}
           </Card>
         </Animated.View>
 

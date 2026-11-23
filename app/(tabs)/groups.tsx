@@ -249,7 +249,7 @@ export default function GroupsScreen() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 120 },
+  scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 200 },
 
   // ── My Groups Header ───────────────────────────────────────────────────────
   myGroupsHeader: {

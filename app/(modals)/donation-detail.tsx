@@ -59,7 +59,9 @@ export default function DonationDetailScreen() {
     );
   }
 
-  const InfoRow = ({ label, value, icon }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }) => (
+  // A render function rather than a component: a component declared inside
+  // the screen is a new type on every render, so React remounts every row.
+  const renderInfoRow = ({ label, value, icon }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap }) => (
     <View style={[styles.row, { borderBottomColor: colors.divider }]}>
       <View style={styles.rowLeft}>
         <Ionicons name={icon} size={18} color={colors.textMuted} style={styles.rowIcon} />
@@ -95,11 +97,11 @@ export default function DonationDetailScreen() {
 
         <Animated.View entering={FadeInDown.delay(150).duration(450)}>
           <Card elevation="sm" style={{ margin: 20, padding: 0, overflow: 'hidden', borderRadius: radius.lg }}>
-            <InfoRow label="Description" value={donation?.description || ''} icon="gift-outline" />
-            <InfoRow label="Category" value={donation?.category || ''} icon="grid-outline" />
-            <InfoRow label="Amount" value={`${donation?.currency || ''}${(donation?.amount || 0).toLocaleString()}`} icon="cash-outline" />
-            <InfoRow label="Date" value={donation?.date || ''} icon="calendar-outline" />
-            <InfoRow label="Status" value="Confirmed" icon="checkmark-circle-outline" />
+            {renderInfoRow({ label: "Description", value: donation?.description || '', icon: "gift-outline" })}
+            {renderInfoRow({ label: "Category", value: donation?.category || '', icon: "grid-outline" })}
+            {renderInfoRow({ label: "Amount", value: `${donation?.currency || ''}${(donation?.amount || 0).toLocaleString()}`, icon: "cash-outline" })}
+            {renderInfoRow({ label: "Date", value: donation?.date || '', icon: "calendar-outline" })}
+            {renderInfoRow({ label: "Status", value: "Confirmed", icon: "checkmark-circle-outline" })}
           </Card>
         </Animated.View>
 
